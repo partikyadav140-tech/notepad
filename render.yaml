@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: folio-notes
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: folio-exports
+      - key: SESSION_TTL_DAYS
+        value: "30"
+      - key: ADMIN_SESSION_TTL_DAYS
+        value: "7"
+      - key: APP_ORIGIN
+        sync: false
