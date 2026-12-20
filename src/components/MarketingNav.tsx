@@ -19,8 +19,8 @@ export function MarketingNav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 px-3 sm:px-6 pt-3 safe-top">
-      <div className="max-w-6xl mx-auto rounded-2xl bg-[#0D1021]/75 backdrop-blur-xl border border-white/12 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.65)] px-3.5 sm:px-5 h-14 flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-50 px-3 sm:px-6 pt-3 pb-2 bg-gradient-to-b from-[#070914]/90 via-[#070914]/60 to-transparent safe-top">
+      <div className="max-w-6xl mx-auto rounded-2xl bg-[#0D1021]/80 backdrop-blur-xl border border-white/10 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.75)] px-3.5 sm:px-5 h-14 flex items-center justify-between gap-3">
         <Link href="/" className="inline-flex items-center gap-2.5 shrink-0">
           <LogoMark className="w-7 h-7" />
           <span className="text-[16px] font-semibold tracking-[-0.02em] text-white">
