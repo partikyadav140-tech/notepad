@@ -14,8 +14,22 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Folio — Private Notes & Digital Diary",
-  description: "A calm, private space for your notes and digital diaries.",
+  description:
+    "A quiet, mobile-first space for private notes, multiple digital diaries, and effortless daily journaling.",
   applicationName: "Folio",
+  openGraph: {
+    title: "Folio — Private Notes & Digital Diary",
+    description:
+      "Fast notes, multiple digital diaries, and calm journaling — built for your phone first, with no email required.",
+    type: "website",
+    siteName: "Folio",
+  },
+  twitter: {
+    card: "summary",
+    title: "Folio — Private Notes & Digital Diary",
+    description:
+      "Fast notes, multiple digital diaries, and calm journaling — built for your phone first, with no email required.",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
