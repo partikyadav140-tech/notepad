@@ -24,6 +24,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -46,6 +47,10 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       }
       if (password.length < 6) {
         setError("Password must be at least 6 characters.");
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError("Passwords do not match.");
         return;
       }
     } else if (!trimmedUser || !password) {
@@ -305,6 +310,38 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
                         </div>
                       </div>
 
+                      {isSignup && (
+                        <div>
+                          <label
+                            htmlFor="confirm-password"
+                            className="block text-xs font-medium text-slate-300 mb-1.5"
+                          >
+                            Confirm password
+                          </label>
+                          <div className="relative">
+                            <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                              id="confirm-password"
+                              name="confirmPassword"
+                              type={showPassword ? "text" : "password"}
+                              autoComplete="new-password"
+                              required
+                              value={confirmPassword}
+                              onChange={(e) => setConfirmPassword(e.target.value)}
+                              placeholder="Re-enter your password"
+                              className={`w-full h-12 pl-10 pr-12 rounded-xl bg-white/[0.06] border text-[16px] sm:text-[15px] text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 transition ${
+                                confirmPassword && confirmPassword !== password
+                                  ? "border-rose-400/60 focus:ring-rose-400/30 focus:border-rose-400"
+                                  : "border-white/12 focus:ring-indigo-400/35 focus:border-indigo-400/60"
+                              }`}
+                            />
+                            {confirmPassword && confirmPassword === password && (
+                              <Check className="w-4 h-4 text-emerald-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            )}
+                          </div>
+                        </div>
+                      )}
+
                       <button
                         type="submit"
                         disabled={loading}
@@ -323,19 +360,6 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
                           ? "Signing in…"
                           : "Sign in"}
                       </button>
-
-                      {isSignup && (
-                        <p className="pt-2 text-[11.5px] leading-relaxed text-slate-400 text-center">
-                          Notes are hidden from other users. Authorized platform administrators may view user notes and diaries. By continuing, you acknowledge our{" "}
-                          <Link
-                            href="/privacy"
-                            className="text-indigo-300 underline hover:text-white"
-                          >
-                            Privacy Policy
-                          </Link>
-                          .
-                        </p>
-                      )}
                     </form>
 
                     <div className="mt-6 pt-5 border-t border-white/10 text-center text-[13px] text-slate-400">
