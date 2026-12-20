@@ -56,7 +56,7 @@ const themeScript = `
 (function() {
   try {
     var m = document.cookie.match(/(?:^|; )folio_theme=([^;]+)/);
-    var pref = m ? decodeURIComponent(m[1]) : 'system';
+    var pref = m ? decodeURIComponent(m[1]) : 'dark';
     var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.classList.toggle('dark', dark);
   } catch (e) {}

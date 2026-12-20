@@ -114,7 +114,7 @@ export function NewNoteTemplates({ diaries }: { diaries: Diary[] }) {
         </Link>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text)]">
+            <h1 className="text-[24px] font-bold tracking-[-0.025em] folio-gradient-text">
               Start writing
             </h1>
             <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
@@ -148,7 +148,7 @@ export function NewNoteTemplates({ diaries }: { diaries: Diary[] }) {
       </div>
 
       {/* Subtle Daily Reflection Prompt */}
-      <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] folio-card-3d px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-muted)]">
             Today&apos;s prompt
@@ -171,7 +171,7 @@ export function NewNoteTemplates({ diaries }: { diaries: Diary[] }) {
             type="button"
             disabled={Boolean(creatingId)}
             onClick={() => void handleUsePrompt()}
-            className="h-8 px-3 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-65"
+            className="h-8 px-3 rounded-lg folio-btn-gradient text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-65"
           >
             {creatingId === "prompt" && <Loader2 className="w-3 h-3 animate-spin" />}
             Write on this
@@ -189,7 +189,7 @@ export function NewNoteTemplates({ diaries }: { diaries: Diary[] }) {
               type="button"
               disabled={Boolean(creatingId)}
               onClick={() => handleUseTemplate(tpl)}
-              className="text-left rounded-2xl bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)]/50 hover:bg-[var(--accent-soft)]/30 p-5 transition cursor-pointer disabled:opacity-60 group"
+              className="text-left rounded-2xl bg-[var(--surface)] border border-[var(--border)] folio-card-3d hover:border-[var(--border-strong)] p-5 cursor-pointer disabled:opacity-60 group"
             >
               <div className="flex items-center justify-between">
                 <span className="w-9 h-9 rounded-xl bg-[var(--surface-subtle)] group-hover:bg-[var(--accent-soft)] text-[var(--text-secondary)] group-hover:text-[var(--accent)] flex items-center justify-center transition">

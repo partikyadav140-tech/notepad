@@ -63,6 +63,7 @@ import { MOOD_OPTIONS, NOTE_COLORS, type Attachment, type Diary, type Note } fro
 import { formatFullTimestamp } from "@/lib/date";
 import { downloadTextFile, escapeHtml, htmlToMarkdown, slugifyFilename } from "@/lib/export";
 import { ConfirmModal } from "./ConfirmModal";
+import { AmbientBackdrop } from "./AmbientBackdrop";
 import { useToast } from "./ToastProvider";
 import { useTheme } from "./ThemeProvider";
 
@@ -723,10 +724,11 @@ export function NoteEditor({
   return (
     <div
       style={{ backgroundColor: pageBg }}
-      className="min-h-dvh flex flex-col text-[var(--text)] transition-colors duration-200"
+      className="min-h-dvh flex flex-col text-[var(--text)] transition-colors duration-200 relative overflow-x-hidden"
     >
+      <AmbientBackdrop />
       {/* Top Distraction-Free Header */}
-      <header className="sticky top-0 z-30 h-14 px-2 sm:px-4 flex items-center justify-between gap-2 bg-[var(--surface)]/90 backdrop-blur-md border-b border-[var(--border)] safe-top">
+      <header className="sticky top-0 z-30 h-14 px-2 sm:px-4 flex items-center justify-between gap-2 bg-[var(--surface)] backdrop-blur-2xl border-b border-[var(--border)] safe-top">
         <div className="flex items-center gap-1 min-w-0">
           <button
             type="button"
@@ -1104,7 +1106,7 @@ export function NoteEditor({
       )}
 
       {/* Main Writing Canvas + Optional Desktop Details Drawer */}
-      <div className="flex-1 flex min-h-0">
+      <div className="flex-1 flex min-h-0 relative z-10">
         <main className="flex-1 min-w-0 px-4 sm:px-8 pt-6 pb-20 safe-bottom">
           <div className="max-w-3xl mx-auto">
             {recoveredDraft && (

@@ -3,41 +3,45 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f8f9fb;
-  --surface: #ffffff;
-  --surface-subtle: #f2f4f8;
-  --surface-hover: #eef0f5;
-  --text: #202124;
-  --text-secondary: #777e87;
-  --text-muted: #98a0aa;
-  --border: #e9ebf0;
-  --border-strong: #d8dce4;
+  --bg: #f3f4fc;
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-subtle: rgba(238, 240, 253, 0.72);
+  --surface-hover: rgba(229, 232, 250, 0.85);
+  --text: #1b1e2b;
+  --text-secondary: #5c6375;
+  --text-muted: #8890a4;
+  --border: rgba(91, 103, 232, 0.14);
+  --border-strong: rgba(91, 103, 232, 0.28);
   --accent: #5b67e8;
   --accent-hover: #4c58db;
-  --accent-soft: #eef0fd;
+  --accent-soft: rgba(91, 103, 232, 0.12);
   --danger: #dc2626;
-  --danger-soft: #fef2f2;
+  --danger-soft: rgba(220, 38, 38, 0.1);
   --success: #059669;
   --warning: #d97706;
+  --card-shadow: 0 10px 30px -18px rgba(79, 70, 229, 0.22);
+  --card-shadow-hover: 0 22px 45px -20px rgba(79, 70, 229, 0.34);
 }
 
 .dark {
-  --bg: #111318;
-  --surface: #191c23;
-  --surface-subtle: #1f232c;
-  --surface-hover: #242934;
+  --bg: #070914;
+  --surface: rgba(14, 18, 37, 0.78);
+  --surface-subtle: rgba(255, 255, 255, 0.055);
+  --surface-hover: rgba(255, 255, 255, 0.095);
   --text: #f4f5f7;
-  --text-secondary: #969da9;
-  --text-muted: #6c7380;
-  --border: #292e38;
-  --border-strong: #363d4a;
+  --text-secondary: #a5adc2;
+  --text-muted: #707992;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(129, 140, 248, 0.38);
   --accent: #818cf8;
-  --accent-hover: #949df9;
-  --accent-soft: rgba(129, 140, 248, 0.14);
-  --danger: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.12);
+  --accent-hover: #9ba4fb;
+  --accent-soft: rgba(129, 140, 248, 0.18);
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.14);
   --success: #34d399;
   --warning: #fbbf24;
+  --card-shadow: 0 14px 38px -22px rgba(0, 0, 0, 0.8);
+  --card-shadow-hover: 0 24px 54px -20px rgba(99, 102, 241, 0.42);
 }
 
 @layer base {
@@ -426,4 +430,57 @@
     linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
   background-size: 48px 48px;
+}
+
+/* Soft pastel grid in light mode inside the app */
+:root:not(.dark) .app-grid {
+  background-image:
+    linear-gradient(to right, rgba(91, 103, 232, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(91, 103, 232, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.dark .app-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.038) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Shared 3D tactile glass card hover */
+.folio-card-3d {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--card-shadow);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+.folio-card-3d:hover {
+  transform: translateY(-4px) perspective(900px) rotateX(1.5deg);
+  box-shadow: var(--card-shadow-hover);
+}
+
+/* Primary vibrant gradient CTA matching landing & auth pages */
+.folio-btn-gradient {
+  background-image: linear-gradient(135deg, #6366f1 0%, #8b5cf6 52%, #d946ef 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 28px -8px rgba(129, 140, 248, 0.65);
+  transition: filter 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+.folio-btn-gradient:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 14px 34px -8px rgba(139, 92, 246, 0.78);
+}
+.folio-btn-gradient:active {
+  transform: scale(0.98);
+}
+
+.folio-gradient-text {
+  background-image: linear-gradient(95deg, #6366f1 0%, #a855f7 50%, #06b6d4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.dark .folio-gradient-text {
+  background-image: linear-gradient(95deg, #a5b4fc 0%, #f0abfc 52%, #67e8f9 100%);
 }

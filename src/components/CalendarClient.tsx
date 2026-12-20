@@ -80,7 +80,7 @@ export function CalendarClient({ notes }: { notes: Note[] }) {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text)]">
+        <h1 className="text-[24px] font-bold tracking-[-0.025em] folio-gradient-text">
           Calendar
         </h1>
         <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
@@ -90,7 +90,7 @@ export function CalendarClient({ notes }: { notes: Note[] }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Monthly Grid */}
-        <div className="lg:col-span-7 rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 sm:p-5">
+        <div className="lg:col-span-7 rounded-2xl bg-[var(--surface)] backdrop-blur-xl border border-[var(--border)] shadow-[var(--card-shadow)] p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-[15px] font-semibold text-[var(--text)]">
               {format(month, "MMMM yyyy")}
@@ -175,7 +175,7 @@ export function CalendarClient({ notes }: { notes: Note[] }) {
         </div>
 
         {/* Selected Day Entries */}
-        <div className="lg:col-span-5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+        <div className="lg:col-span-5 rounded-2xl bg-[var(--surface)] backdrop-blur-xl border border-[var(--border)] shadow-[var(--card-shadow)] p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[15px] font-semibold text-[var(--text)]">

@@ -119,7 +119,7 @@ export function DiariesClient({ initialDiaries }: { initialDiaries: Diary[] }) {
     <div className="space-y-5" onClick={() => menuId && setMenuId(null)}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text)]">
+          <h1 className="text-[24px] font-bold tracking-[-0.025em] folio-gradient-text">
             My Diaries
           </h1>
           <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
@@ -144,7 +144,7 @@ export function DiariesClient({ initialDiaries }: { initialDiaries: Diary[] }) {
           <button
             type="button"
             onClick={openCreate}
-            className="h-9 px-3.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0"
+            className="h-9 px-3.5 rounded-xl folio-btn-gradient text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4" />
             New Diary
@@ -181,7 +181,8 @@ export function DiariesClient({ initialDiaries }: { initialDiaries: Diary[] }) {
           {visibleDiaries.map((diary) => (
             <div
               key={diary.id}
-              className="group relative rounded-2xl bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--border-strong)] transition"
+              style={{ borderLeftWidth: "7px", borderLeftColor: diary.color }}
+              className="group relative rounded-2xl bg-[var(--surface)] border border-[var(--border)] folio-card-3d hover:border-[var(--border-strong)]"
             >
               <Link href={`/diaries/${diary.id}`} className="block p-5">
                 <div className="flex items-start justify-between gap-2">

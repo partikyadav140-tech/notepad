@@ -119,7 +119,7 @@ export function SettingsClient({ user }: { user: PublicUser }) {
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text)]">
+        <h1 className="text-[24px] font-bold tracking-[-0.025em] folio-gradient-text">
           Settings
         </h1>
         <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
@@ -225,7 +225,7 @@ export function SettingsClient({ user }: { user: PublicUser }) {
           <button
             type="submit"
             disabled={savingPw}
-            className="h-9 px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium inline-flex items-center gap-1.5 disabled:opacity-65 cursor-pointer"
+            className="h-9 px-4 rounded-xl folio-btn-gradient text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-65 cursor-pointer"
           >
             {savingPw && <Loader2 className="w-4 h-4 animate-spin" />}
             Update password

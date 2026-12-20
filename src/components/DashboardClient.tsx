@@ -165,14 +165,14 @@ export function DashboardClient({
               </span>
             )}
           </div>
-          <h1 className="mt-0.5 text-[22px] font-semibold tracking-[-0.025em] text-[var(--text)]">
+          <h1 className="mt-0.5 text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] folio-gradient-text">
             Your workspace
           </h1>
         </div>
         <div className="hidden sm:flex items-center gap-2">
           <Link
             href="/notes/new"
-            className="h-9 px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text)] text-sm font-medium inline-flex items-center transition"
+            className="h-9 px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text)] text-sm font-medium inline-flex items-center transition backdrop-blur-xl"
           >
             Templates
           </Link>
@@ -180,7 +180,7 @@ export function DashboardClient({
             type="button"
             onClick={() => handleCreateNote()}
             disabled={creating}
-            className="h-9 px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-65"
+            className="h-9 px-4 rounded-xl folio-btn-gradient text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-65"
           >
             {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             New Note
@@ -220,7 +220,8 @@ export function DashboardClient({
               <Link
                 key={d.id}
                 href={`/diaries/${d.id}`}
-                className="shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--border-strong)] transition min-w-[160px]"
+                style={{ borderLeftWidth: "4px", borderLeftColor: d.color }}
+                className="shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] folio-card-3d hover:border-[var(--border-strong)] min-w-[172px]"
               >
                 <span
                   className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0"
@@ -270,8 +271,8 @@ export function DashboardClient({
 
       {/* Empty state for new accounts */}
       {notes.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] px-6 py-16 text-center">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center">
+        <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] backdrop-blur-xl px-6 py-16 text-center shadow-[var(--card-shadow)]">
+          <div className="w-12 h-12 mx-auto rounded-2xl folio-btn-gradient flex items-center justify-center">
             <PenLine className="w-5 h-5" />
           </div>
           <h2 className="mt-4 text-base font-semibold text-[var(--text)]">
@@ -284,7 +285,7 @@ export function DashboardClient({
             type="button"
             onClick={() => handleCreateNote()}
             disabled={creating}
-            className="mt-5 h-10 px-5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium inline-flex items-center gap-2 transition cursor-pointer"
+            className="mt-5 h-10 px-5 rounded-xl folio-btn-gradient text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
           >
             {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             Write your first note

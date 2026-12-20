@@ -26,6 +26,7 @@ import type {
 } from "@/lib/types";
 import { formatFullTimestamp, formatRelativeTime } from "@/lib/date";
 import { ConfirmModal } from "./ConfirmModal";
+import { AmbientBackdrop } from "./AmbientBackdrop";
 import { useToast } from "./ToastProvider";
 
 type Tab = "users" | "notes" | "diaries" | "logs";
@@ -250,11 +251,12 @@ export function AdminDashboard({
   ];
 
   return (
-    <div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-dvh bg-[var(--bg)] text-[var(--text)] relative overflow-x-hidden">
+      <AmbientBackdrop variant="emerald" />
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 h-14 px-4 sm:px-6 bg-[var(--surface)]/95 backdrop-blur-md border-b border-[var(--border)] flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 h-14 px-4 sm:px-6 bg-[var(--surface)] backdrop-blur-2xl border-b border-[var(--border)] flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 text-[#051314] flex items-center justify-center shrink-0 shadow-md">
             <Shield className="w-4 h-4" />
           </div>
           <div className="min-w-0">
@@ -274,7 +276,7 @@ export function AdminDashboard({
         </button>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* Compact Overview */}
         <div className="space-y-3">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -764,9 +766,9 @@ export function AdminDashboard({
 
 function StatCard({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4">
+    <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] folio-card-3d p-4">
       <div className="text-xs text-[var(--text-secondary)]">{label}</div>
-      <div className="mt-1 text-2xl font-semibold tabular-nums tracking-[-0.02em] text-[var(--text)]">
+      <div className="mt-1 text-2xl font-bold tabular-nums tracking-[-0.02em] folio-gradient-text">
         {value}
       </div>
     </div>

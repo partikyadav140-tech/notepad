@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "./Logo";
 import { CommandPalette } from "./CommandPalette";
+import { AmbientBackdrop } from "./AmbientBackdrop";
 import { todayIsoDate } from "@/lib/date";
 import type { PublicUser } from "@/lib/types";
 
@@ -122,9 +123,11 @@ export function AppShell({
   ];
 
   return (
-    <div className="min-h-dvh flex bg-[var(--bg)] text-[var(--text)]">
-      {/* Desktop Left Sidebar */}
-      <aside className="hidden md:flex md:flex-col md:w-60 lg:w-64 shrink-0 border-r border-[var(--border)] bg-[var(--surface)] sticky top-0 h-dvh">
+    <div className="min-h-dvh flex bg-[var(--bg)] text-[var(--text)] relative overflow-x-hidden">
+      <AmbientBackdrop />
+
+      {/* Desktop Left Glass Sidebar */}
+      <aside className="hidden md:flex md:flex-col md:w-60 lg:w-64 shrink-0 border-r border-[var(--border)] bg-[var(--surface)] backdrop-blur-2xl sticky top-0 h-dvh z-20">
         <div className="h-15 px-5 flex items-center justify-between border-b border-[var(--border)]">
           <Link href="/dashboard" className="focus:outline-none">
             <BrandLogo />
@@ -136,7 +139,7 @@ export function AppShell({
             type="button"
             onClick={handleCreateNote}
             disabled={creating}
-            className="w-full h-10 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition disabled:opacity-65 cursor-pointer"
+            className="w-full h-10 rounded-xl folio-btn-gradient text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-65 cursor-pointer"
           >
             {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             New Note
@@ -144,7 +147,7 @@ export function AppShell({
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="w-full h-9 px-3 rounded-xl bg-[var(--bg)] border border-[var(--border)] text-xs text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--border-strong)] inline-flex items-center justify-between transition cursor-pointer"
+            className="w-full h-9 px-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-xs text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--border-strong)] inline-flex items-center justify-between transition cursor-pointer"
           >
             <span className="inline-flex items-center gap-2">
               <Search className="w-3.5 h-3.5" />
@@ -166,8 +169,8 @@ export function AppShell({
                 href={item.href}
                 className={`flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-[14px] transition ${
                   active
-                    ? "bg-[var(--accent-soft)] text-[var(--accent)] font-medium"
-                    : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+                    ? "bg-gradient-to-r from-indigo-500/20 via-violet-500/15 to-fuchsia-500/10 text-[var(--accent)] border border-[var(--border-strong)] font-medium shadow-sm"
+                    : "text-[var(--text-secondary)] border border-transparent hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
@@ -281,9 +284,9 @@ export function AppShell({
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 min-w-0 flex flex-col">
-        {/* Mobile Compact Top Header */}
-        <header className="md:hidden sticky top-0 z-30 h-14 px-3 flex items-center justify-between bg-[var(--bg)]/90 backdrop-blur-md border-b border-[var(--border)] safe-top">
+      <div className="flex-1 min-w-0 flex flex-col relative z-10">
+        {/* Mobile Compact Glass Top Header */}
+        <header className="md:hidden sticky top-0 z-30 h-14 px-3 flex items-center justify-between bg-[var(--surface)] backdrop-blur-2xl border-b border-[var(--border)] safe-top">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -327,7 +330,7 @@ export function AppShell({
           onClick={handleCreateNote}
           disabled={creating}
           aria-label="Create new note"
-          className="md:hidden fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] z-40 w-13 h-13 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white shadow-lg flex items-center justify-center active:scale-95 transition cursor-pointer"
+          className="md:hidden fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] z-40 w-13 h-13 rounded-2xl folio-btn-gradient flex items-center justify-center cursor-pointer"
         >
           {creating ? <Loader2 className="w-5 h-5 animate-spin" /> : <Plus className="w-6 h-6" />}
         </button>
@@ -336,7 +339,7 @@ export function AppShell({
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)]/95 backdrop-blur-md border-t border-[var(--border)] safe-bottom"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)] backdrop-blur-2xl border-t border-[var(--border)] safe-bottom"
       >
         <div className="grid grid-cols-4 h-15">
           {mobileTabs.map((tab) => {

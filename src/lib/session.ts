@@ -245,7 +245,7 @@ export async function getRequestTheme(): Promise<ThemePreference> {
   const cookieStore = await cookies();
   const raw = cookieStore.get(THEME_COOKIE)?.value;
   if (raw === "light" || raw === "dark" || raw === "system") return raw;
-  return "system";
+  return "dark";
 }
 
 export async function getClientIp(): Promise<string> {

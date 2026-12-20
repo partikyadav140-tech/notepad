@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { BrandLogo } from "@/components/Logo";
+import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 
 export const metadata = {
   title: "Privacy Policy — Folio",
@@ -8,8 +9,9 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-dvh bg-[var(--bg)] text-[var(--text)] px-5 py-10">
-      <div className="max-w-2xl mx-auto space-y-6">
+    <main className="min-h-dvh bg-[var(--bg)] text-[var(--text)] px-5 py-10 relative overflow-x-hidden">
+      <AmbientBackdrop />
+      <div className="relative z-10 max-w-2xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <BrandLogo />
           <Link
@@ -21,7 +23,7 @@ export default function PrivacyPage() {
           </Link>
         </div>
 
-        <article className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-8 space-y-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+        <article className="rounded-2xl bg-[var(--surface)] backdrop-blur-2xl border border-[var(--border)] shadow-[var(--card-shadow)] p-6 sm:p-8 space-y-5 text-sm leading-relaxed text-[var(--text-secondary)]">
           <div>
             <h1 className="text-xl font-semibold text-[var(--text)] tracking-[-0.02em]">
               Privacy &amp; Data Access Policy

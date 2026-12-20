@@ -252,7 +252,7 @@ export function NotesExplorer({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text)] truncate">
+          <h1 className="text-[24px] font-bold tracking-[-0.025em] folio-gradient-text truncate">
             {title}
           </h1>
           {subtitle && (
@@ -276,7 +276,7 @@ export function NotesExplorer({
               type="button"
               onClick={handleCreate}
               disabled={creating}
-              className="hidden sm:inline-flex h-9 px-3.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium items-center gap-1.5 transition cursor-pointer disabled:opacity-65"
+              className="hidden sm:inline-flex h-9 px-3.5 rounded-xl folio-btn-gradient text-sm font-semibold items-center gap-1.5 cursor-pointer disabled:opacity-65"
             >
               {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
               New Note

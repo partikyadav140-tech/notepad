@@ -59,7 +59,7 @@ export function NoteCard({
   return (
     <article
       style={tintBg ? { backgroundColor: tintBg } : undefined}
-      className={`group relative rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition hover:border-[var(--border-strong)] ${
+      className={`group relative rounded-2xl border border-[var(--border)] bg-[var(--surface)] folio-card-3d hover:border-[var(--border-strong)] ${
         menuOpen ? "z-20" : "z-0"
       }`}
     >

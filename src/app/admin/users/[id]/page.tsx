@@ -7,6 +7,7 @@ import { listAdminDiaries, listAdminNotes } from "@/lib/queries";
 import { uuidSchema } from "@/lib/validation";
 import { formatFullTimestamp } from "@/lib/date";
 import { mapUserRow, type UserRow } from "@/lib/mappers";
+import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 
 export const dynamic = "force-dynamic";
 
@@ -37,8 +38,9 @@ export default async function AdminUserDetailPage({
   ]);
 
   return (
-    <div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
-      <header className="sticky top-0 z-30 h-14 px-4 sm:px-6 bg-[var(--surface)]/95 backdrop-blur-md border-b border-[var(--border)] flex items-center gap-3">
+    <div className="min-h-dvh bg-[var(--bg)] text-[var(--text)] relative overflow-x-hidden">
+      <AmbientBackdrop variant="emerald" />
+      <header className="sticky top-0 z-30 h-14 px-4 sm:px-6 bg-[var(--surface)] backdrop-blur-2xl border-b border-[var(--border)] flex items-center gap-3">
         <Link
           href="/admin"
           className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
@@ -50,7 +52,7 @@ export default async function AdminUserDetailPage({
         <span className="text-sm font-semibold truncate">@{user.username}</span>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         <section className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
           <div>
             <div className="text-xs text-[var(--text-muted)]">Status</div>
