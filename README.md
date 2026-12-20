@@ -50,5 +50,5 @@ A mobile-first, distraction-free full-stack notes and digital diary application 
    - `DATABASE_URL` (Supabase Postgres pooler URI)
    - `APP_ORIGIN` (e.g. `https://your-service.onrender.com`)
    - Optional: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET`
-4. Render builds (`npm ci && npm run build`) and starts (`npm run start`) with health check at `/api/health`.
+4. Render builds (`npm ci --include=dev && npm run build`) and starts (`npm run start`) with health check at `/api/health`.
 5. Run `npm run seed:admin` once with your production `DATABASE_URL`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD`.
