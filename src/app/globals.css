@@ -298,3 +298,130 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ============================================================================
+   3D Interactive Marketing Site Utilities
+   ============================================================================ */
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.perspective-1600 {
+  perspective: 1600px;
+}
+
+@keyframes aurora-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, -4%, 0) scale(1.08); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes aurora-drift-alt {
+  0% { transform: translate3d(0, 0, 0) scale(1.04); }
+  50% { transform: translate3d(-4%, 3%, 0) scale(0.96); }
+  100% { transform: translate3d(0, 0, 0) scale(1.04); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px) translateZ(48px); }
+  50% { transform: translateY(-10px) translateZ(48px); }
+}
+
+@keyframes float-mid {
+  0%, 100% { transform: translateY(0px) translateZ(72px); }
+  50% { transform: translateY(-14px) translateZ(72px); }
+}
+
+.animate-aurora {
+  animation: aurora-drift 14s ease-in-out infinite;
+}
+
+.animate-aurora-alt {
+  animation: aurora-drift-alt 18s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 5.5s ease-in-out infinite;
+}
+
+.animate-float-mid {
+  animation: float-mid 4.5s ease-in-out infinite;
+}
+
+/* 3D Diary Book */
+.book-3d-wrap {
+  perspective: 1400px;
+}
+
+.book-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.book-3d-cover {
+  position: relative;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.book-3d-wrap:hover .book-3d.hover-tilt {
+  transform: rotateY(-18deg) rotateX(6deg) translateY(-6px);
+}
+
+.book-3d.is-open {
+  transform: rotateY(-6deg) rotateX(4deg) translateX(22%);
+}
+
+.book-3d.is-open .book-3d-cover {
+  transform: rotateY(-150deg);
+}
+
+@media (max-width: 639px) {
+  .book-3d.is-open {
+    transform: rotateY(-4deg) rotateX(2deg) translateX(0%);
+  }
+  .book-3d.is-open .book-3d-cover {
+    transform: rotateY(-168deg);
+  }
+}
+
+/* Flip card for /features */
+.flip-card {
+  perspective: 1200px;
+}
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.flip-card.is-flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+/* Subtle cosmic grid overlay */
+.cosmic-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
