@@ -54,6 +54,10 @@ import {
   ImagePlus,
   Printer,
   WifiOff,
+  Maximize2,
+  Minimize2,
+  History,
+  Calendar,
 } from "lucide-react";
 import { MOOD_OPTIONS, NOTE_COLORS, type Attachment, type Diary, type Note } from "@/lib/types";
 import { formatFullTimestamp } from "@/lib/date";
@@ -99,6 +103,20 @@ export function NoteEditor({
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [storageConfigured, setStorageConfigured] = useState<boolean>(true);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
+  const [versions, setVersions] = useState<
+    { id: string; title: string; contentHtml: string; wordCount: number; createdAt: string }[]
+  >([]);
+  const [loadingVersions, setLoadingVersions] = useState(false);
+  const [slashMenu, setSlashMenu] = useState<{
+    open: boolean;
+    query: string;
+    top: number;
+    left: number;
+    from: number;
+    to: number;
+    index: number;
+  }>({ open: false, query: "", top: 0, left: 0, from: 0, to: 0, index: 0 });
 
   const dirtyRef = useRef(false);
   const timerRef = useRef<number | null>(null);
@@ -152,6 +170,32 @@ export function NoteEditor({
       setWordCount(trimmed ? trimmed.split(/\s+/).filter(Boolean).length : 0);
       setCharCount(text.length);
       scheduleAutosave(titleRef.current, ed.getHTML(), text);
+
+      // Detect slash command token (/query) at cursor
+      const { from } = ed.state.selection;
+      const $from = ed.state.doc.resolve(from);
+      const textBefore = $from.parent.textBetween(0, $from.parentOffset, undefined, "\ufffc");
+      const match = textBefore.match(/(?:^|\s)\/([a-zA-Z0-9]*)$/);
+      if (match && !note.isTrashed) {
+        const q = match[1] ?? "";
+        const tokenStart = from - q.length - 1;
+        try {
+          const coords = ed.view.coordsAtPos(from);
+          setSlashMenu((prev) => ({
+            open: true,
+            query: q,
+            top: Math.min(coords.bottom + 6, window.innerHeight - 280),
+            left: Math.min(coords.left, window.innerWidth - 240),
+            from: tokenStart,
+            to: from,
+            index: prev.open && prev.query === q ? prev.index : 0,
+          }));
+        } catch {
+          setSlashMenu((prev) => ({ ...prev, open: false }));
+        }
+      } else {
+        setSlashMenu((prev) => (prev.open ? { ...prev, open: false } : prev));
+      }
     },
   });
 
@@ -355,9 +399,91 @@ export function NoteEditor({
     };
   }, [flushSave]);
 
+  // Load version history when details drawer opens
+  useEffect(() => {
+    if (!panelOpen) return;
+    let cancelled = false;
+    setLoadingVersions(true);
+    fetch(`/api/notes/${note.id}/versions`)
+      .then((r) => (r.ok ? r.json() : { versions: [] }))
+      .then((d) => {
+        if (!cancelled) setVersions(Array.isArray(d.versions) ? d.versions : []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingVersions(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [panelOpen, note.id]);
+
+  const slashCommands = useMemo(() => {
+    const todayStr = new Date().toLocaleDateString(undefined, {
+      weekday: "short",
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+    const list = [
+      { id: "h1", label: "Heading 1", hint: "Large title", icon: Heading1, run: (ed: NonNullable<typeof editor>) => ed.chain().focus().toggleHeading({ level: 1 }).run() },
+      { id: "h2", label: "Heading 2", hint: "Section heading", icon: Heading2, run: (ed: NonNullable<typeof editor>) => ed.chain().focus().toggleHeading({ level: 2 }).run() },
+      { id: "h3", label: "Heading 3", hint: "Small heading", icon: Heading3, run: (ed: NonNullable<typeof editor>) => ed.chain().focus().toggleHeading({ level: 3 }).run() },
+      { id: "todo", label: "Checklist", hint: "Task list", icon: CheckSquare, run: (ed: NonNullable<typeof editor>) => ed.chain().focus().toggleTaskList().run() },
+      { id: "bullet", label: "Bullet list", hint: "Simple list", icon: List, run: (ed: NonNullable<typeof editor>) => ed.chain().focus().toggleBulletList().run() },
+      { id: "number", label: "Numbered list", hint: "Ordered list", icon: ListOrdered, run: (ed: NonNullable<typeof editor>) => ed.chain().focus().toggleOrderedList().run() },
+      { id: "quote", label: "Quote", hint: "Blockquote", icon: Quote, run: (ed: NonNullable<typeof editor>) => ed.chain().focus().toggleBlockquote().run() },
+      { id: "hr", label: "Divider", hint: "Horizontal line", icon: Minus, run: (ed: NonNullable<typeof editor>) => ed.chain().focus().setHorizontalRule().run() },
+      { id: "date", label: "Today's date", hint: todayStr, icon: Calendar, run: (ed: NonNullable<typeof editor>) => ed.chain().focus().insertContent(todayStr).run() },
+    ];
+    const q = slashMenu.query.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(
+      (c) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q)
+    );
+  }, [slashMenu.query]);
+
+  const executeSlashCommand = useCallback(
+    (cmdIdx: number) => {
+      if (!editor) return;
+      const cmd = slashCommands[cmdIdx];
+      if (!cmd) return;
+      editor.chain().focus().deleteRange({ from: slashMenu.from, to: slashMenu.to }).run();
+      cmd.run(editor);
+      setSlashMenu((prev) => ({ ...prev, open: false }));
+    },
+    [editor, slashCommands, slashMenu.from, slashMenu.to]
+  );
+
   // Global editor shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (slashMenu.open && slashCommands.length > 0) {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          setSlashMenu((prev) => ({ ...prev, index: (prev.index + 1) % slashCommands.length }));
+          return;
+        }
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          setSlashMenu((prev) => ({
+            ...prev,
+            index: (prev.index - 1 + slashCommands.length) % slashCommands.length,
+          }));
+          return;
+        }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          executeSlashCommand(Math.min(slashMenu.index, slashCommands.length - 1));
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          setSlashMenu((prev) => ({ ...prev, open: false }));
+          return;
+        }
+      }
+
       const mod = e.metaKey || e.ctrlKey;
       if (mod && e.key.toLowerCase() === "s") {
         e.preventDefault();
@@ -370,11 +496,22 @@ export function NoteEditor({
         if (linkDialogOpen) setLinkDialogOpen(false);
         else if (findOpen) setFindOpen(false);
         else if (panelOpen) setPanelOpen(false);
+        else if (focusMode) setFocusMode(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [flushSave, findOpen, linkDialogOpen, panelOpen]);
+  }, [
+    flushSave,
+    findOpen,
+    linkDialogOpen,
+    panelOpen,
+    focusMode,
+    slashMenu.open,
+    slashMenu.index,
+    slashCommands.length,
+    executeSlashCommand,
+  ]);
 
   const patchMeta = async (updates: Record<string, unknown>, message?: string) => {
     try {
@@ -677,6 +814,24 @@ export function NoteEditor({
           </button>
           <button
             type="button"
+            onClick={() => {
+              setFocusMode((f) => {
+                if (!f) setPanelOpen(false);
+                return !f;
+              });
+            }}
+            aria-label={focusMode ? "Exit focus mode" : "Enter focus mode"}
+            title={focusMode ? "Exit focus mode (Esc)" : "Focus mode"}
+            className={`hidden sm:inline-flex p-2 rounded-xl transition cursor-pointer ${
+              focusMode
+                ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                : "text-[var(--text-secondary)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]"
+            }`}
+          >
+            {focusMode ? <Minimize2 className="w-[18px] h-[18px]" /> : <Maximize2 className="w-[18px] h-[18px]" />}
+          </button>
+          <button
+            type="button"
             onClick={() => setPanelOpen((o) => !o)}
             aria-label="Note details and options"
             title="Details & options"
@@ -784,7 +939,7 @@ export function NoteEditor({
       )}
 
       {/* Compact Responsive Formatting Toolbar */}
-      {editor && !note.isTrashed && (
+      {editor && !note.isTrashed && !focusMode && (
         <div
           className={`sticky ${findOpen ? "top-[6.1rem]" : "top-14"
             } z-20 bg-[var(--surface)]/92 backdrop-blur-md border-b border-[var(--border)]`}
@@ -1024,6 +1179,11 @@ export function NoteEditor({
               <span className="tabular-nums">
                 {wordCount} {wordCount === 1 ? "word" : "words"}
               </span>
+              {wordCount > 0 && (
+                <span className="tabular-nums">
+                  {Math.max(1, Math.ceil(wordCount / 200))} min read
+                </span>
+              )}
               <span className="tabular-nums hidden sm:inline">
                 {charCount} {charCount === 1 ? "char" : "chars"}
               </span>
@@ -1241,6 +1401,12 @@ export function NoteEditor({
                   <span className="tabular-nums text-[var(--text)]">{wordCount}</span>
                 </div>
                 <div className="flex justify-between">
+                  <span>Reading time</span>
+                  <span className="tabular-nums text-[var(--text)]">
+                    {wordCount === 0 ? "—" : `~${Math.max(1, Math.ceil(wordCount / 200))} min`}
+                  </span>
+                </div>
+                <div className="flex justify-between">
                   <span>Characters</span>
                   <span className="tabular-nums text-[var(--text)]">{charCount}</span>
                 </div>
@@ -1256,6 +1422,88 @@ export function NoteEditor({
                     {formatFullTimestamp(note.updatedAt)}
                   </span>
                 </div>
+              </div>
+
+              {/* Version History */}
+              <div className="pt-3 border-t border-[var(--border)] space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-[var(--text-secondary)] inline-flex items-center gap-1.5">
+                    <History className="w-3.5 h-3.5" />
+                    Version history
+                  </span>
+                  {!note.isTrashed && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (dirtyRef.current || activeSavePromiseRef.current) {
+                          await flushSave();
+                        }
+                        const r = await fetch(`/api/notes/${note.id}/versions`, {
+                          method: "POST",
+                        });
+                        if (r.ok) {
+                          const d = await r.json();
+                          setVersions((prev) => [d.version, ...prev.slice(0, 24)]);
+                          toast("Snapshot saved");
+                        }
+                      }}
+                      className="text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer"
+                    >
+                      Save snapshot
+                    </button>
+                  )}
+                </div>
+                {loadingVersions ? (
+                  <p className="text-[11px] text-[var(--text-muted)]">Loading…</p>
+                ) : versions.length === 0 ? (
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    Snapshots save automatically every 10 minutes as you edit.
+                  </p>
+                ) : (
+                  <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                    {versions.slice(0, 8).map((v) => (
+                      <div
+                        key={v.id}
+                        className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-[11px]"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-[var(--text)] truncate">
+                            {formatFullTimestamp(v.createdAt)}
+                          </div>
+                          <div className="text-[var(--text-muted)] tabular-nums">
+                            {v.wordCount} words
+                          </div>
+                        </div>
+                        {!note.isTrashed && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const r = await fetch(
+                                `/api/notes/${note.id}/versions/${v.id}/restore`,
+                                { method: "POST" }
+                              );
+                              if (r.ok) {
+                                const { note: restored } = await r.json();
+                                setNote(restored);
+                                setTitle(restored.title);
+                                titleRef.current = restored.title;
+                                editor?.commands.setContent(restored.contentHtml || "<p></p>");
+                                setWordCount(restored.wordCount);
+                                setCharCount(restored.charCount);
+                                toast("Version restored");
+                              } else {
+                                toast("Could not restore version.", "error");
+                              }
+                            }}
+                            className="text-[var(--accent)] font-medium hover:underline cursor-pointer shrink-0"
+                          >
+                            Restore
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Actions */}
@@ -1388,6 +1636,45 @@ export function NoteEditor({
           </>
         )}
       </div>
+
+      {/* Floating Slash Command Menu */}
+      {slashMenu.open && slashCommands.length > 0 && (
+        <div
+          style={{ top: slashMenu.top, left: Math.max(12, slashMenu.left) }}
+          className="fixed z-50 w-56 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-xl p-1.5 space-y-0.5 no-print"
+          role="listbox"
+          aria-label="Insert block"
+        >
+          {slashCommands.map((cmd, idx) => {
+            const Icon = cmd.icon;
+            const active = idx === Math.min(slashMenu.index, slashCommands.length - 1);
+            return (
+              <button
+                key={cmd.id}
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  executeSlashCommand(idx);
+                }}
+                onMouseEnter={() => setSlashMenu((prev) => ({ ...prev, index: idx }))}
+                className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-xs transition cursor-pointer ${
+                  active
+                    ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                    : "text-[var(--text)] hover:bg-[var(--surface-hover)]"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span className="min-w-0">
+                  <span className="block font-medium">{cmd.label}</span>
+                  <span className="block text-[10px] text-[var(--text-muted)] truncate">
+                    {cmd.hint}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Inline Link Dialog */}
       {linkDialogOpen && (

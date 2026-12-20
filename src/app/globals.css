@@ -263,3 +263,38 @@ body {
   background-color: rgba(91, 103, 232, 0.45);
   color: #ffffff;
 }
+
+/* Clean print stylesheet for distraction-free Ctrl+P / PDF printing */
+@media print {
+  header,
+  aside,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body,
+  html {
+    background: #ffffff !important;
+    color: #202124 !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  .folio-editor.ProseMirror {
+    min-height: 0 !important;
+    font-size: 12pt !important;
+    color: #202124 !important;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ToastProvider } from "@/components/ToastProvider";
+import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { getRequestTheme } from "@/lib/session";
 
 const inter = Inter({
@@ -14,6 +15,16 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Folio — Private Notes & Digital Diary",
   description: "A calm, private space for your notes and digital diaries.",
+  applicationName: "Folio",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Folio",
+  },
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export const viewport: Viewport = {
@@ -57,6 +68,7 @@ export default async function RootLayout({
       <body className="min-h-dvh bg-[var(--bg)] text-[var(--text)] font-sans antialiased">
         <ThemeProvider initialTheme={initialTheme}>
           <ToastProvider>{children}</ToastProvider>
+          <ServiceWorkerRegister />
         </ThemeProvider>
       </body>
     </html>

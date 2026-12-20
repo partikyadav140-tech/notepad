@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Sun,
@@ -11,11 +11,22 @@ import {
   Loader2,
   Eye,
   EyeOff,
+  Laptop,
+  X,
 } from "lucide-react";
 import type { PublicUser, ThemePreference } from "@/lib/types";
-import { formatFullTimestamp } from "@/lib/date";
+import { formatFullTimestamp, formatRelativeTime } from "@/lib/date";
 import { useTheme } from "./ThemeProvider";
 import { useToast } from "./ToastProvider";
+
+interface ActiveSessionItem {
+  id: string;
+  device: string;
+  ipAddress: string | null;
+  isCurrent: boolean;
+  lastUsedAt: string;
+  createdAt: string;
+}
 
 export function SettingsClient({ user }: { user: PublicUser }) {
   const router = useRouter();
@@ -27,6 +38,44 @@ export function SettingsClient({ user }: { user: PublicUser }) {
   const [showPw, setShowPw] = useState(false);
   const [savingPw, setSavingPw] = useState(false);
   const [pwError, setPwError] = useState<string | null>(null);
+  const [sessions, setSessions] = useState<ActiveSessionItem[]>([]);
+  const [loadingSessions, setLoadingSessions] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/settings/sessions")
+      .then((r) => (r.ok ? r.json() : { sessions: [] }))
+      .then((d) => {
+        if (!cancelled) setSessions(Array.isArray(d.sessions) ? d.sessions : []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingSessions(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const revokeSession = async (id: string) => {
+    const res = await fetch(`/api/settings/sessions/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      setSessions((prev) => prev.filter((s) => s.id !== id));
+      toast("Device signed out");
+    } else {
+      toast("Could not revoke session.", "error");
+    }
+  };
+
+  const revokeOthers = async () => {
+    const res = await fetch("/api/settings/sessions/revoke-others", { method: "POST" });
+    if (res.ok) {
+      setSessions((prev) => prev.filter((s) => s.isCurrent));
+      toast("Signed out all other devices");
+    } else {
+      toast("Could not revoke sessions.", "error");
+    }
+  };
 
   const themeOptions: { value: ThemePreference; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { value: "light", label: "Light", icon: Sun },
@@ -182,6 +231,63 @@ export function SettingsClient({ user }: { user: PublicUser }) {
             Update password
           </button>
         </form>
+      </section>
+
+      {/* Active devices */}
+      <section className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5 space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-semibold text-[var(--text)]">Active devices</h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              Browsers currently signed in to your account.
+            </p>
+          </div>
+          {sessions.length > 1 && (
+            <button
+              type="button"
+              onClick={() => void revokeOthers()}
+              className="text-xs font-medium text-[var(--danger)] hover:underline cursor-pointer shrink-0"
+            >
+              Sign out others
+            </button>
+          )}
+        </div>
+        {loadingSessions ? (
+          <div className="py-3 text-xs text-[var(--text-muted)]">Loading devices…</div>
+        ) : (
+          <div className="divide-y divide-[var(--border)]">
+            {sessions.map((s) => (
+              <div key={s.id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Laptop className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-[var(--text)] truncate">{s.device}</span>
+                      {s.isCurrent && (
+                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] shrink-0">
+                          This device
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)]">
+                      Active {formatRelativeTime(s.lastUsedAt)}
+                    </div>
+                  </div>
+                </div>
+                {!s.isCurrent && (
+                  <button
+                    type="button"
+                    onClick={() => void revokeSession(s.id)}
+                    aria-label={`Sign out ${s.device}`}
+                    className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)] cursor-pointer shrink-0"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Export data */}

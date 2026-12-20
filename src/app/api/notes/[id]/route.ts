@@ -197,6 +197,51 @@ export async function PATCH(
     return NextResponse.json({ note: existing });
   }
 
+  // Auto-snapshot the previous version before overwriting content (throttled to 10 min)
+  if (data.contentHtml !== undefined || data.title !== undefined) {
+    try {
+      const lastSnap = await query<{ created_at: string | Date }>(
+        `SELECT created_at FROM note_versions
+         WHERE note_id = $1 AND user_id = $2
+         ORDER BY created_at DESC
+         LIMIT 1`,
+        [id, session.user.id]
+      );
+      const lastMs = lastSnap.rows[0]
+        ? new Date(lastSnap.rows[0].created_at).getTime()
+        : 0;
+      if (Date.now() - lastMs > 10 * 60 * 1000) {
+        const prev = await query<{
+          title: string;
+          content_html: string;
+          word_count: number;
+        }>(
+          `SELECT title, content_html, word_count FROM notes WHERE id = $1 AND user_id = $2 LIMIT 1`,
+          [id, session.user.id]
+        );
+        const p = prev.rows[0];
+        if (p && (p.title.trim() || p.word_count > 0)) {
+          await query(
+            `INSERT INTO note_versions (note_id, user_id, title, content_html, word_count)
+             VALUES ($1, $2, $3, $4, $5)`,
+            [id, session.user.id, p.title, p.content_html, p.word_count]
+          );
+          // Keep at most 25 recent snapshots per note
+          query(
+            `DELETE FROM note_versions
+             WHERE note_id = $1
+               AND id NOT IN (
+                 SELECT id FROM note_versions WHERE note_id = $1 ORDER BY created_at DESC LIMIT 25
+               )`,
+            [id]
+          ).catch(() => {});
+        }
+      }
+    } catch {
+      // Non-fatal snapshot failure
+    }
+  }
+
   sets.push("version = version + 1");
   sets.push("updated_at = NOW()");
 
